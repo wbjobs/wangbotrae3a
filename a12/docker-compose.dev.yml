@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  api-gateway:
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    container_name: api-gateway-dev
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - CONFIG_PATH=/app/config/routes.json
+      - LB_STRATEGY=weighted_round_robin
+      - NODE_ENV=development
+    volumes:
+      - ./config:/app/config:ro
+      - ./gateway/src:/app/src:ro
+    depends_on:
+      - upstream-normal
+      - upstream-canary
+    networks:
+      - api-gateway-network
+    restart: unless-stopped
+
+  upstream-normal:
+    build:
+      context: ./upstream/normal
+      dockerfile: Dockerfile
+    container_name: upstream-normal-dev
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - NODE_ENV=development
+    volumes:
+      - ./upstream/normal/src:/app/src:ro
+    networks:
+      - api-gateway-network
+    restart: unless-stopped
+
+  upstream-canary:
+    build:
+      context: ./upstream/canary
+      dockerfile: Dockerfile
+    container_name: upstream-canary-dev
+    ports:
+      - "3002:3002"
+    environment:
+      - PORT=3002
+      - NODE_ENV=development
+    volumes:
+      - ./upstream/canary/src:/app/src:ro
+    networks:
+      - api-gateway-network
+    restart: unless-stopped
+
+  etcd:
+    image: bitnami/etcd:3.5
+    container_name: etcd
+    ports:
+      - "2379:2379"
+      - "2380:2380"
+    environment:
+      - ALLOW_NONE_AUTHENTICATION=yes
+      - ETCD_ADVERTISE_CLIENT_URLS=http://etcd:2379
+      - ETCD_LISTEN_CLIENT_URLS=http://0.0.0.0:2379
+    networks:
+      - api-gateway-network
+    restart: unless-stopped
+
+networks:
+  api-gateway-network:
+    driver: bridge
+    name: api-gateway-network

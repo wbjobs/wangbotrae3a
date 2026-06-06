@@ -1,0 +1,1 @@
+{"version": 1, "files": {"2025-05-17.parquet": {"min_ts": 1747480000, "max_ts": 1747490000, "row_count": 2}, "2025-06-01.parquet": {"min_ts": 1748787260, "max_ts": 1748787260, "row_count": 1}}}

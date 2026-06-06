@@ -1,0 +1,20 @@
+{
+  "name": "drm-video-player-system",
+  "version": "1.0.0",
+  "description": "私有化视频加密分发及 DRM 授权验证系统",
+  "private": true,
+  "workspaces": [
+    "auth-server",
+    "player-app"
+  ],
+  "scripts": {
+    "dev:server": "cd auth-server && npm run start:dev",
+    "dev:player": "cd player-app && npm run tauri dev",
+    "build:server": "cd auth-server && npm run build",
+    "build:player": "cd player-app && npm run tauri build",
+    "install:all": "npm install && cd auth-server && npm install && cd ../player-app && npm install"
+  },
+  "keywords": ["drm", "video", "encryption", "tauri", "nestjs"],
+  "author": "",
+  "license": "MIT"
+}

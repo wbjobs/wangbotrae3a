@@ -1,0 +1,50 @@
+# Go
+server/bin/
+server/pkg/
+server/*.exe
+server/*.exe~
+server/*.dll
+server/*.so
+server/*.dylib
+server/testbin/
+server/vendor/
+go.sum.backup
+
+# Godot
+client/.godot/
+client/export/
+client/build/
+client/*.import
+client/.import/
+
+# Node.js
+admin/backend/node_modules/
+admin/backend/npm-debug.log*
+admin/backend/yarn-debug.log*
+admin/backend/yarn-error.log*
+admin/backend/.env
+admin/backend/.env.local
+
+admin/frontend/node_modules/
+admin/frontend/dist/
+admin/frontend/npm-debug.log*
+admin/frontend/yarn-debug.log*
+admin/frontend/yarn-error.log*
+admin/frontend/.env
+admin/frontend/.env.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/

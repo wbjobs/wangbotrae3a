@@ -1,0 +1,20 @@
+lidar_streamer:
+  ros__parameters:
+    sfu_signaling_url: "ws://localhost:8080"
+    robot_id: "robot_001"
+    max_point_count: 10000
+    min_range: 0.1
+    max_range: 30.0
+    use_laser_scan: true
+    lidar_topic: "/scan"
+    pointcloud_topic: "/points2"
+    odom_topic: "/odom"
+    cmd_vel_topic: "/cmd_vel"
+
+twist_receiver:
+  ros__parameters:
+    cmd_vel_topic: "/cmd_vel"
+    publish_rate: 50.0
+    watchdog_timeout: 0.5
+    max_linear_speed: 1.0
+    max_angular_speed: 1.5

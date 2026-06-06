@@ -1,0 +1,127 @@
+[gd_scene load_steps=2 format=3 uid="uid://blagsimui0001"]
+
+[ext_resource type="Script" path="res://scripts/lag_simulator_ui.gd" id="1_ui"]
+
+[node name="LagSimulatorUI" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ui")
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -260.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = 300.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="TitleLabel" type="Label" parent="Panel"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = 28.0
+text = "🌐 网络模拟器"
+horizontal_alignment = 1
+
+[node name="CollapseBtn" type="Button" parent="Panel"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -60.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = 28.0
+text = "收起"
+
+[node name="Content" type="VBoxContainer" parent="Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 35.0
+offset_right = -10.0
+offset_bottom = 10.0
+spacing = 12
+
+[node name="EnabledCheck" type="CheckBox" parent="Panel/Content"]
+layout_mode = 2
+text = "启用延迟模拟"
+
+[node name="PresetLabel" type="Label" parent="Panel/Content"]
+layout_mode = 2
+text = "快速预设:"
+
+[node name="PresetOption" type="OptionButton" parent="Panel/Content"]
+layout_mode = 2
+
+[node name="HSeparator" type="HSeparator" parent="Panel/Content"]
+layout_mode = 2
+
+[node name="LatencyGroup" type="VBoxContainer" parent="Panel/Content"]
+layout_mode = 2
+spacing = 4
+
+[node name="LatencyLabel" type="Label" parent="Panel/Content/LatencyGroup"]
+layout_mode = 2
+text = "延迟: 100 ms"
+
+[node name="LatencySlider" type="HSlider" parent="Panel/Content/LatencyGroup"]
+layout_mode = 2
+max_value = 500.0
+step = 10.0
+value = 100.0
+
+[node name="JitterGroup" type="VBoxContainer" parent="Panel/Content"]
+layout_mode = 2
+spacing = 4
+
+[node name="JitterLabel" type="Label" parent="Panel/Content/JitterGroup"]
+layout_mode = 2
+text = "抖动: 20 %"
+
+[node name="JitterSlider" type="HSlider" parent="Panel/Content/JitterGroup"]
+layout_mode = 2
+max_value = 100.0
+step = 5.0
+value = 20.0
+
+[node name="LossGroup" type="VBoxContainer" parent="Panel/Content"]
+layout_mode = 2
+spacing = 4
+
+[node name="LossLabel" type="Label" parent="Panel/Content/LossGroup"]
+layout_mode = 2
+text = "丢包: 0 %"
+
+[node name="LossSlider" type="HSlider" parent="Panel/Content/LossGroup"]
+layout_mode = 2
+max_value = 20.0
+step = 1.0
+
+[node name="HSeparator2" type="HSeparator" parent="Panel/Content"]
+layout_mode = 2
+
+[node name="StatsLabel" type="Label" parent="Panel/Content"]
+layout_mode = 2
+text = "状态: 关闭"
+autowrap_mode = 2
+
+[connection signal="toggled" from="Panel/Content/EnabledCheck" to="." method="_on_enabled_check_toggled"]
+[connection signal="item_selected" from="Panel/Content/PresetOption" to="." method="_on_preset_option_item_selected"]
+[connection signal="value_changed" from="Panel/Content/LatencyGroup/LatencySlider" to="." method="_on_latency_slider_value_changed"]
+[connection signal="value_changed" from="Panel/Content/JitterGroup/JitterSlider" to="." method="_on_jitter_slider_value_changed"]
+[connection signal="value_changed" from="Panel/Content/LossGroup/LossSlider" to="." method="_on_loss_slider_value_changed"]
+[connection signal="pressed" from="Panel/CollapseBtn" to="." method="_on_collapse_btn_pressed"]

@@ -1,0 +1,36 @@
+{
+  "name": "wasm-saga-orchestrator",
+  "version": "0.1.0",
+  "description": "沙箱化 Serverless 函数编排及分布式事务协调器",
+  "tasks": {
+    "start": "deno run --allow-net --allow-read --allow-write --allow-env cli/main.ts start",
+    "cli": "deno run --allow-net --allow-read --allow-write --allow-env cli/main.ts",
+    "test": "deno test --allow-net --allow-read --allow-write --allow-env tests/",
+    "demo": "deno run --allow-read --allow-write --allow-env examples/demo.ts",
+    "build:sdk": "cd sdk/assemblyscript && npm run build"
+  },
+  "imports": {
+    "@std/assert": "jsr:@std/assert@^1.0.0",
+    "@std/cli": "jsr:@std/cli@^1.0.0",
+    "@std/fmt": "jsr:@std/fmt@^1.0.0",
+    "@std/path": "jsr:@std/path@^1.0.0",
+    "@std/uuid": "jsr:@std/uuid@^1.0.0",
+    "@std/encoding": "jsr:@std/encoding@^1.0.0",
+    "~/": "./",
+    "core/": "./core/",
+    "cli/": "./cli/",
+    "tests/": "./tests/"
+  },
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true
+  },
+  "exports": {
+    "./core": "./core/mod.ts",
+    "./core/wasm": "./core/wasm/mod.ts",
+    "./core/saga": "./core/saga/mod.ts",
+    "./core/orchestrator": "./core/orchestrator/mod.ts",
+    "./core/common": "./core/common/mod.ts"
+  }
+}

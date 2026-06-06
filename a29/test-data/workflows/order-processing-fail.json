@@ -1,0 +1,32 @@
+{
+  "id": "order-processing-fail",
+  "name": "订单处理-失败",
+  "version": "1.0.0",
+  "steps": [
+    {
+      "id": "s1",
+      "functionId": "inventory-check",
+      "name": "库存检查",
+      "input": {}
+    },
+    {
+      "id": "s2",
+      "functionId": "payment-process",
+      "name": "支付处理",
+      "input": {}
+    },
+    {
+      "id": "s3",
+      "functionId": "order-create",
+      "name": "创建订单",
+      "input": {}
+    },
+    {
+      "id": "s4",
+      "functionId": "delivery-schedule",
+      "name": "安排配送",
+      "input": {}
+    }
+  ],
+  "onFailure": "rollback"
+}

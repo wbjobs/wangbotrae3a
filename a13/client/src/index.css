@@ -1,0 +1,36 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #1e1e1e;
+  color: #d4d4d4;
+}
+
+#root {
+  height: 100vh;
+}
+
+.cm-editor {
+  height: 100%;
+}
+
+.cm-editor .cm-ySelectionInfo {
+  position: absolute;
+  top: -1.2em;
+  left: -1px;
+  font-size: 0.75em;
+  padding: 2px 6px;
+  border-radius: 3px;
+  color: white;
+  white-space: nowrap;
+  z-index: 101;
+  pointer-events: none;
+}

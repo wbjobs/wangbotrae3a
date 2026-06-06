@@ -1,0 +1,50 @@
+[
+  {
+    "id": "sample-level-001",
+    "name": "示例关卡 1",
+    "description": "一个简单的示例关卡，包含基础积木配置",
+    "gravity": 980,
+    "width": 1200,
+    "height": 800,
+    "blocks": [
+      {
+        "id": "block-001",
+        "type": "box",
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "width": 100,
+        "height": 50,
+        "mass": 1,
+        "isStatic": false,
+        "color": "#4CAF50"
+      },
+      {
+        "id": "block-002",
+        "type": "box",
+        "x": 150,
+        "y": 100,
+        "rotation": 45,
+        "width": 80,
+        "height": 80,
+        "mass": 2,
+        "isStatic": true,
+        "color": "#2196F3"
+      },
+      {
+        "id": "block-003",
+        "type": "circle",
+        "x": -100,
+        "y": 50,
+        "rotation": 0,
+        "width": 60,
+        "height": 60,
+        "mass": 0.5,
+        "isStatic": false,
+        "color": "#FF9800"
+      }
+    ],
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-01-01T00:00:00.000Z"
+  }
+]

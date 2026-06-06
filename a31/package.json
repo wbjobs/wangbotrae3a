@@ -1,0 +1,46 @@
+{
+  "name": "webrtc-pointcloud-streaming",
+  "version": "1.0.0",
+  "description": "Real-time point cloud streaming system with WebRTC and WebAssembly",
+  "main": "dist/server/index.js",
+  "scripts": {
+    "build:server": "tsc -p tsconfig.server.json",
+    "build:client": "webpack --config webpack.config.js",
+    "build:wasm": "node scripts/build-wasm.js",
+    "build": "npm run build:server && npm run build:client && npm run build:wasm",
+    "start": "node dist/server/index.js",
+    "dev:server": "ts-node-dev src/server/index.ts",
+    "dev:client": "webpack serve --config webpack.config.js --mode development",
+    "generate:data": "node scripts/generate-pointcloud.js",
+    "test": "jest"
+  },
+  "dependencies": {
+    "wrtc": "^0.4.7",
+    "ws": "^8.18.0",
+    "zstd-codec": "^0.1.4",
+    "express": "^4.19.2",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4",
+    "ts-node": "^10.9.2",
+    "ts-node-dev": "^2.0.0",
+    "@types/node": "^20.14.10",
+    "@types/ws": "^8.5.10",
+    "@types/express": "^4.17.21",
+    "@types/cors": "^2.8.17",
+    "webpack": "^5.92.1",
+    "webpack-cli": "^5.1.4",
+    "webpack-dev-server": "^5.0.4",
+    "ts-loader": "^9.5.1",
+    "copy-webpack-plugin": "^12.0.2",
+    "three": "^0.166.1",
+    "@types/three": "^0.166.0",
+    "html-webpack-plugin": "^5.6.0",
+    "css-loader": "^7.1.2",
+    "style-loader": "^4.0.0",
+    "@babel/core": "^7.24.7",
+    "@babel/preset-env": "^7.24.7",
+    "babel-loader": "^9.1.3"
+  }
+}

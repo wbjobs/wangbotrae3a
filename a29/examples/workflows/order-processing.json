@@ -1,0 +1,55 @@
+{
+  "id": "order-processing",
+  "name": "订单处理工作流",
+  "version": "1.0.0",
+  "description": "处理客户订单的完整流程，包括库存检查、支付处理、订单创建和配送安排",
+  "steps": [
+    {
+      "id": "step-1",
+      "functionId": "inventory-check",
+      "name": "库存检查",
+      "input": {
+        "action": "reserve"
+      },
+      "retryConfig": {
+        "maxAttempts": 3,
+        "backoffMs": 500,
+        "backoffMultiplier": 2
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "step-2",
+      "functionId": "payment-process",
+      "name": "支付处理",
+      "input": {
+        "currency": "CNY"
+      },
+      "retryConfig": {
+        "maxAttempts": 2,
+        "backoffMs": 1000,
+        "backoffMultiplier": 1.5
+      },
+      "timeoutMs": 30000
+    },
+    {
+      "id": "step-3",
+      "functionId": "order-create",
+      "name": "创建订单",
+      "input": {
+        "status": "pending"
+      },
+      "timeoutMs": 5000
+    },
+    {
+      "id": "step-4",
+      "functionId": "delivery-schedule",
+      "name": "安排配送",
+      "input": {
+        "priority": "standard"
+      },
+      "timeoutMs": 5000
+    }
+  ],
+  "onFailure": "rollback"
+}

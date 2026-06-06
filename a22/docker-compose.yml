@@ -1,0 +1,59 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: industrial
+      POSTGRES_PASSWORD: industrial
+      POSTGRES_DB: plc_analytics
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U industrial -d plc_analytics"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  zmq-proxy:
+    build:
+      context: ./cpp_collector
+      dockerfile: Dockerfile.proxy
+    ports:
+      - "5555:5555"
+      - "5556:5556"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  plc-collector:
+    build:
+      context: ./cpp_collector
+      dockerfile: Dockerfile.collector
+    depends_on:
+      - zmq-proxy
+    environment:
+      - ZMQ_PUB_ENDPOINT=tcp://zmq-proxy:5555
+
+  python-analyzer:
+    build:
+      context: ./python_analyzer
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      - zmq-proxy
+    environment:
+      - PLC_ZMQ_XSUB_ENDPOINT=tcp://zmq-proxy:5556
+      - PLC_POSTGRES_HOST=postgres
+      - PLC_POSTGRES_PORT=5432
+      - PLC_POSTGRES_USER=industrial
+      - PLC_POSTGRES_PASSWORD=industrial
+      - PLC_POSTGRES_DB=plc_analytics
+
+volumes:
+  pgdata:

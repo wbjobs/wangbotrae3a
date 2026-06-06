@@ -1,0 +1,19 @@
+{
+  "id": "data-flow",
+  "name": "数据流测试",
+  "version": "1.0.0",
+  "steps": [
+    {
+      "id": "s1",
+      "functionId": "step1",
+      "name": "步骤1",
+      "input": {}
+    },
+    {
+      "id": "s2",
+      "functionId": "step2",
+      "name": "步骤2",
+      "input": {}
+    }
+  ]
+}

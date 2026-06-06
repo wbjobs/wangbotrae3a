@@ -1,0 +1,9 @@
+node_modules
+dist
+build
+target
+Cargo.lock
+*.log
+.DS_Store
+.env
+.env.local

@@ -1,0 +1,26 @@
+{
+  "id": "manual-rollback",
+  "name": "手动回滚测试",
+  "version": "1.0.0",
+  "steps": [
+    {
+      "id": "s1",
+      "functionId": "step1",
+      "name": "步骤1",
+      "input": {}
+    },
+    {
+      "id": "s2",
+      "functionId": "step2",
+      "name": "步骤2",
+      "input": {}
+    },
+    {
+      "id": "s3",
+      "functionId": "step3",
+      "name": "步骤3",
+      "input": {}
+    }
+  ],
+  "onFailure": "stop"
+}

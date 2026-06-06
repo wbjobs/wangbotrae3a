@@ -1,0 +1,24 @@
+{
+  "name": "lsb-steganography-wasm",
+  "version": "1.0.0",
+  "description": "WebAssembly LSB 图像隐写术编辑器",
+  "private": true,
+  "scripts": {
+    "build:wasm": "cd wasm && wasm-pack build --target web --out-dir ../frontend/public/wasm",
+    "build:frontend": "cd frontend && npm run build",
+    "build:server": "cd server && npm run build",
+    "build": "npm run build:wasm && npm run build:frontend && npm run build:server",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:server": "cd server && npm run dev",
+    "dev": "concurrently -n wasm,frontend,server -c cyan,magenta,yellow \"npm run watch:wasm\" \"npm run dev:frontend\" \"npm run dev:server\"",
+    "watch:wasm": "cd wasm && cargo watch -i pkg -s \"wasm-pack build --target web --out-dir ../frontend/public/wasm\"",
+    "start": "cd server && npm start",
+    "install:all": "cd frontend && npm install && cd ../server && npm install && cd ../wasm && cargo build",
+    "check:frontend": "cd frontend && npm run check",
+    "lint:frontend": "cd frontend && npm run lint"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "wait-on": "^7.2.0"
+  }
+}

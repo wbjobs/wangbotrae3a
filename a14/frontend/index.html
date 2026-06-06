@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N-Body Barnes-Hut Simulation</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #000;
+            overflow: hidden;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: #e0e0e0;
+        }
+        #canvas-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+        }
+        canvas { display: block; }
+
+        #control-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 320px;
+            background: rgba(10, 10, 30, 0.88);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(100, 140, 255, 0.2);
+            border-radius: 16px;
+            padding: 24px;
+            z-index: 100;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #8ab4ff;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(100, 140, 255, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-title::before {
+            content: '';
+            display: inline-block;
+            width: 8px; height: 8px;
+            background: #4d8eff;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #4d8eff;
+        }
+
+        .control-group {
+            margin-bottom: 16px;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 12px;
+            color: #9aa5b4;
+        }
+
+        .control-value {
+            font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+            color: #4d8eff;
+            font-weight: 500;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 4px;
+            background: rgba(100, 140, 255, 0.15);
+            border-radius: 2px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px; height: 16px;
+            background: #4d8eff;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(77, 142, 255, 0.5);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 16px; height: 16px;
+            background: #4d8eff;
+            border-radius: 50%;
+            border: none;
+            box-shadow: 0 0 8px rgba(77, 142, 255, 0.5);
+            cursor: pointer;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid rgba(100, 140, 255, 0.25);
+            border-radius: 10px;
+            background: rgba(77, 142, 255, 0.08);
+            color: #8ab4ff;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: rgba(77, 142, 255, 0.18);
+            border-color: rgba(100, 140, 255, 0.4);
+            box-shadow: 0 0 12px rgba(77, 142, 255, 0.15);
+        }
+
+        .btn.active {
+            background: rgba(77, 142, 255, 0.25);
+            border-color: #4d8eff;
+            color: #fff;
+        }
+
+        .btn.danger {
+            border-color: rgba(255, 100, 100, 0.25);
+            background: rgba(255, 80, 80, 0.08);
+            color: #ff8a8a;
+        }
+
+        .btn.danger:hover {
+            background: rgba(255, 80, 80, 0.18);
+            border-color: rgba(255, 100, 100, 0.4);
+        }
+
+        #stats-panel {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(10, 10, 30, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(100, 140, 255, 0.15);
+            border-radius: 12px;
+            padding: 16px 20px;
+            z-index: 100;
+            font-size: 12px;
+            font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+            min-width: 200px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .stat-row:last-child { margin-bottom: 0; }
+
+        .stat-label { color: #6a7a8a; }
+        .stat-val { color: #4d8eff; }
+
+        #energy-chart-container {
+            position: fixed;
+            bottom: 20px;
+            left: 240px;
+            right: 20px;
+            height: 180px;
+            background: rgba(10, 10, 30, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(100, 140, 255, 0.15);
+            border-radius: 12px;
+            padding: 12px 16px;
+            z-index: 100;
+        }
+
+        #energy-chart-container .chart-title {
+            font-size: 11px;
+            color: #6a7a8a;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #energy-chart-container .chart-title .legend {
+            display: flex;
+            gap: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+        }
+
+        .legend-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+        }
+
+        .energy-val {
+            font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+            font-size: 10px;
+        }
+
+        #energy-canvas {
+            width: 100%;
+            height: calc(100% - 24px);
+            border-radius: 6px;
+        }
+
+        #connection-status {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(10, 10, 30, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(100, 140, 255, 0.15);
+            border-radius: 10px;
+            padding: 10px 16px;
+            z-index: 100;
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: #ff4444;
+            box-shadow: 0 0 8px #ff4444;
+            transition: all 0.3s ease;
+        }
+
+        .status-dot.connected {
+            background: #44ff88;
+            box-shadow: 0 0 8px #44ff88;
+        }
+
+        .status-text {
+            color: #9aa5b4;
+        }
+
+        #collision-alert {
+            position: fixed;
+            top: 60px;
+            left: 20px;
+            background: rgba(255, 60, 60, 0.15);
+            border: 1px solid rgba(255, 100, 100, 0.4);
+            border-radius: 10px;
+            padding: 10px 16px;
+            z-index: 100;
+            font-size: 12px;
+            color: #ff8a8a;
+            display: none;
+            animation: pulse-alert 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse-alert {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        #focus-info {
+            position: fixed;
+            top: 100px;
+            left: 20px;
+            background: rgba(255, 180, 50, 0.15);
+            border: 1px solid rgba(255, 180, 50, 0.4);
+            border-radius: 10px;
+            padding: 10px 16px;
+            z-index: 100;
+            font-size: 12px;
+            color: #ffb432;
+            display: none;
+        }
+
+        #focus-info .focus-detail {
+            font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+            font-size: 11px;
+            color: #ddc080;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+
+    <div id="connection-status">
+        <div class="status-dot" id="statusDot"></div>
+        <span class="status-text" id="statusText">Connecting...</span>
+    </div>
+
+    <div id="collision-alert">
+        ⚠ Energy deviation detected — collision zone active
+    </div>
+
+    <div id="focus-info">
+        🔍 Focused on collision region
+        <div class="focus-detail" id="focusDetail"></div>
+        <button class="btn" style="margin-top:6px;padding:6px 10px;font-size:11px;" onclick="unfocusCollision()">Unfocus</button>
+    </div>
+
+    <div id="control-panel">
+        <div class="panel-title">Simulation Controls</div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Gravitational Constant (G)</span>
+                <span class="control-value" id="gValue">1.00</span>
+            </div>
+            <input type="range" id="gSlider" min="0.01" max="10" step="0.01" value="1">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Particle Count</span>
+                <span class="control-value" id="particleValue">5000</span>
+            </div>
+            <input type="range" id="particleSlider" min="100" max="50000" step="100" value="5000">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Theta (Barnes-Hut)</span>
+                <span class="control-value" id="thetaValue">0.50</span>
+            </div>
+            <input type="range" id="thetaSlider" min="0.1" max="2.0" step="0.05" value="0.5">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Time Step (dt)</span>
+                <span class="control-value" id="dtValue">0.010</span>
+            </div>
+            <input type="range" id="dtSlider" min="0.001" max="0.05" step="0.001" value="0.01">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Steps per Frame</span>
+                <span class="control-value" id="spfValue">2</span>
+            </div>
+            <input type="range" id="spfSlider" min="1" max="10" step="1" value="2">
+        </div>
+
+        <div class="btn-row">
+            <button class="btn" id="pauseBtn" onclick="togglePause()">Pause</button>
+            <button class="btn danger" id="resetBtn" onclick="resetSim()">Reset</button>
+        </div>
+    </div>
+
+    <div id="stats-panel">
+        <div class="stat-row">
+            <span class="stat-label">FPS</span>
+            <span class="stat-val" id="fpsVal">0</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">Particles</span>
+            <span class="stat-val" id="particleStat">0</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">Sim Speed</span>
+            <span class="stat-val" id="simSpeedVal">0</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">KE</span>
+            <span class="stat-val" id="keVal">0</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">PE</span>
+            <span class="stat-val" id="peVal">0</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">ΔE%</span>
+            <span class="stat-val" id="deVal">0</span>
+        </div>
+    </div>
+
+    <div id="energy-chart-container">
+        <div class="chart-title">
+            <span>Energy Monitor</span>
+            <div class="legend">
+                <div class="legend-item"><div class="legend-dot" style="background:#4dff88"></div><span style="color:#4dff88">KE</span></div>
+                <div class="legend-item"><div class="legend-dot" style="background:#ff6b6b"></div><span style="color:#ff6b6b">PE</span></div>
+                <div class="legend-item"><div class="legend-dot" style="background:#4d8eff"></div><span style="color:#4d8eff">Total</span></div>
+            </div>
+        </div>
+        <canvas id="energy-canvas"></canvas>
+    </div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.163.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.163.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        let ws = null;
+        let paused = false;
+        let currentCount = 0;
+        let collisionIndices = [];
+        let initialTotalEnergy = null;
+        let energyDeviation = 0;
+        let focusedCollisionCenter = null;
+
+        const ENERGY_HISTORY_LEN = 300;
+        const energyHistory = { ke: [], pe: [], total: [] };
+        const ENERGY_DEVIATION_THRESHOLD = 0.05;
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 5000);
+        camera.position.set(0, 80, 120);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance' });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.08;
+        controls.rotateSpeed = 0.6;
+        controls.zoomSpeed = 1.2;
+        controls.minDistance = 5;
+        controls.maxDistance = 500;
+
+        const MAX_PARTICLES = 50000;
+
+        const vertexShader = `
+            uniform float uPointSize;
+            uniform float uBoundaryRadius;
+            varying vec3 vColor;
+            varying float vAlpha;
+
+            void main() {
+                vec3 pos = position;
+                float dist = length(pos);
+                float t = clamp(dist / uBoundaryRadius, 0.0, 1.0);
+
+                vec3 colorLow = vec3(0.13, 0.27, 1.0);
+                vec3 colorMid = vec3(0.27, 0.87, 1.0);
+                vec3 colorHigh = vec3(1.0, 0.53, 0.27);
+                vec3 colorVHigh = vec3(1.0, 0.27, 0.4);
+
+                if (t < 0.33) {
+                    vColor = mix(colorLow, colorMid, t / 0.33);
+                } else if (t < 0.66) {
+                    vColor = mix(colorMid, colorHigh, (t - 0.33) / 0.33);
+                } else {
+                    vColor = mix(colorHigh, colorVHigh, (t - 0.66) / 0.34);
+                }
+
+                vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+                float depth = -mvPosition.z;
+
+                float sizeBase = uPointSize * (1.0 - t * 0.6) + 1.0;
+                gl_PointSize = sizeBase * (200.0 / depth);
+                gl_PointSize = clamp(gl_PointSize, 1.0, 64.0);
+
+                gl_Position = projectionMatrix * mvPosition;
+                vAlpha = smoothstep(500.0, 50.0, depth);
+            }
+        `;
+
+        const fragmentShader = `
+            varying vec3 vColor;
+            varying float vAlpha;
+
+            void main() {
+                vec2 uv = gl_PointCoord - vec2(0.5);
+                float dist = length(uv);
+                if (dist > 0.5) discard;
+                float alpha = 1.0 - smoothstep(0.1, 0.5, dist);
+                alpha *= vAlpha * 0.9;
+                gl_FragColor = vec4(vColor, alpha);
+            }
+        `;
+
+        const posArray = new Float32Array(MAX_PARTICLES * 3);
+        const geometry = new THREE.BufferGeometry();
+        const posAttr = new THREE.BufferAttribute(posArray, 3);
+        posAttr.setUsage(THREE.DynamicDrawUsage);
+        geometry.setAttribute('position', posAttr);
+        geometry.setDrawRange(0, 0);
+
+        const material = new THREE.ShaderMaterial({
+            vertexShader,
+            fragmentShader,
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            uniforms: {
+                uPointSize: { value: 3.5 },
+                uBoundaryRadius: { value: 300.0 }
+            }
+        });
+
+        const points = new THREE.Points(geometry, material);
+        scene.add(points);
+
+        const prevPosArray = new Float32Array(MAX_PARTICLES * 3);
+        const trailGeometry = new THREE.BufferGeometry();
+        const trailPosAttr = new THREE.BufferAttribute(prevPosArray, 3);
+        trailPosAttr.setUsage(THREE.DynamicDrawUsage);
+        trailGeometry.setAttribute('position', trailPosAttr);
+        trailGeometry.setDrawRange(0, 0);
+
+        const trailMaterial = new THREE.ShaderMaterial({
+            vertexShader,
+            fragmentShader: `
+                varying vec3 vColor;
+                varying float vAlpha;
+                void main() {
+                    vec2 uv = gl_PointCoord - vec2(0.5);
+                    float dist = length(uv);
+                    if (dist > 0.5) discard;
+                    float alpha = 1.0 - smoothstep(0.1, 0.5, dist);
+                    alpha *= vAlpha * 0.15;
+                    gl_FragColor = vec4(vColor, alpha);
+                }
+            `,
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            uniforms: {
+                uPointSize: { value: 2.5 },
+                uBoundaryRadius: { value: 300.0 }
+            }
+        });
+
+        const trailPoints = new THREE.Points(trailGeometry, trailMaterial);
+        scene.add(trailPoints);
+
+        const collisionPosArray = new Float32Array(MAX_PARTICLES * 3);
+        const collisionGeometry = new THREE.BufferGeometry();
+        const collisionPosAttr = new THREE.BufferAttribute(collisionPosArray, 3);
+        collisionPosAttr.setUsage(THREE.DynamicDrawUsage);
+        collisionGeometry.setAttribute('position', collisionPosAttr);
+        collisionGeometry.setDrawRange(0, 0);
+
+        const collisionMaterial = new THREE.ShaderMaterial({
+            vertexShader: `
+                uniform float uTime;
+                varying float vPulse;
+                void main() {
+                    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+                    float depth = -mvPosition.z;
+                    vPulse = 0.5 + 0.5 * sin(uTime * 6.0);
+                    gl_PointSize = (12.0 + 8.0 * vPulse) * (200.0 / depth);
+                    gl_PointSize = clamp(gl_PointSize, 4.0, 96.0);
+                    gl_Position = projectionMatrix * mvPosition;
+                }
+            `,
+            fragmentShader: `
+                varying float vPulse;
+                void main() {
+                    vec2 uv = gl_PointCoord - vec2(0.5);
+                    float dist = length(uv);
+                    if (dist > 0.5) discard;
+                    float alpha = 1.0 - smoothstep(0.0, 0.5, dist);
+                    float brightness = 0.7 + 0.3 * vPulse;
+                    vec3 col = vec3(1.0, 0.3 * brightness, 0.1 * brightness);
+                    gl_FragColor = vec4(col, alpha * brightness * 0.8);
+                }
+            `,
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            uniforms: {
+                uTime: { value: 0.0 }
+            }
+        });
+
+        const collisionPoints = new THREE.Points(collisionGeometry, collisionMaterial);
+        scene.add(collisionPoints);
+
+        const collisionRingGeometry = new THREE.RingGeometry(1, 3, 32);
+        const collisionRingMaterial = new THREE.MeshBasicMaterial({
+            color: 0xff4444,
+            transparent: true,
+            opacity: 0.0,
+            side: THREE.DoubleSide,
+            depthWrite: false
+        });
+        const collisionRing = new THREE.Mesh(collisionRingGeometry, collisionRingMaterial);
+        collisionRing.visible = false;
+        scene.add(collisionRing);
+
+        function updateParticles(newPos, count, collisions) {
+            const n = Math.min(count, MAX_PARTICLES);
+            const floats = n * 3;
+
+            if (currentCount > 0) {
+                prevPosArray.set(posArray.subarray(0, Math.min(currentCount, n) * 3));
+                trailPosAttr.needsUpdate = true;
+                trailGeometry.setDrawRange(0, Math.min(currentCount, n));
+            }
+
+            posArray.set(newPos.subarray(0, floats));
+            posAttr.needsUpdate = true;
+            geometry.setDrawRange(0, n);
+
+            currentCount = n;
+
+            collisionIndices = collisions;
+            if (collisions.length > 0) {
+                let cx = 0, cy = 0, cz = 0;
+                for (let i = 0; i < collisions.length; i++) {
+                    const idx = collisions[i];
+                    const base = idx * 3;
+                    if (base + 2 < floats) {
+                        collisionPosArray[base] = posArray[base];
+                        collisionPosArray[base + 1] = posArray[base + 1];
+                        collisionPosArray[base + 2] = posArray[base + 2];
+                        cx += posArray[base];
+                        cy += posArray[base + 1];
+                        cz += posArray[base + 2];
+                    }
+                }
+                collisionPosAttr.needsUpdate = true;
+                collisionGeometry.setDrawRange(0, collisions.length);
+
+                cx /= collisions.length;
+                cy /= collisions.length;
+                cz /= collisions.length;
+                focusedCollisionCenter = new THREE.Vector3(cx, cy, cz);
+
+                collisionRing.position.set(cx, cy, cz);
+                collisionRing.lookAt(camera.position);
+                collisionRing.visible = true;
+                collisionRingMaterial.opacity = 0.4 + 0.3 * Math.sin(performance.now() * 0.005);
+            } else {
+                collisionGeometry.setDrawRange(0, 0);
+                collisionRing.visible = false;
+            }
+        }
+
+        function drawEnergyChart() {
+            const canvas = document.getElementById('energy-canvas');
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            const w = rect.width;
+            const h = rect.height;
+
+            ctx.clearRect(0, 0, w, h);
+
+            if (energyHistory.total.length < 2) return;
+
+            const allVals = [
+                ...energyHistory.ke,
+                ...energyHistory.pe,
+                ...energyHistory.total
+            ];
+            let minV = Math.min(...allVals);
+            let maxV = Math.max(...allVals);
+            const range = maxV - minV || 1;
+            minV -= range * 0.05;
+            maxV += range * 0.05;
+            const valRange = maxV - minV;
+
+            const len = energyHistory.total.length;
+            const dx = w / (ENERGY_HISTORY_LEN - 1);
+
+            function drawCurve(data, color, lineWidth) {
+                ctx.beginPath();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = lineWidth;
+                const startIdx = Math.max(0, len - ENERGY_HISTORY_LEN);
+                for (let i = startIdx; i < len; i++) {
+                    const x = (i - startIdx) * dx;
+                    const y = h - ((data[i] - minV) / valRange) * h;
+                    if (i === startIdx) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = 'rgba(15, 15, 35, 0.3)';
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.strokeStyle = 'rgba(100, 140, 255, 0.06)';
+            ctx.lineWidth = 1;
+            for (let i = 1; i < 4; i++) {
+                const gy = h * i / 4;
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(w, gy);
+                ctx.stroke();
+            }
+
+            drawCurve(energyHistory.pe, '#ff6b6b', 1.5);
+            drawCurve(energyHistory.ke, '#4dff88', 1.5);
+            drawCurve(energyHistory.total, '#4d8eff', 2);
+
+            if (energyDeviation > ENERGY_DEVIATION_THRESHOLD && len > 1) {
+                const startIdx = Math.max(0, len - ENERGY_HISTORY_LEN);
+                const x = (len - 1 - startIdx) * dx;
+                ctx.strokeStyle = 'rgba(255, 80, 80, 0.6)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, h);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        }
+
+        function connect() {
+            const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const url = `${protocol}//${location.hostname}:8765`;
+            ws = new WebSocket(url);
+            ws.binaryType = 'arraybuffer';
+
+            ws.onopen = () => {
+                document.getElementById('statusDot').classList.add('connected');
+                document.getElementById('statusText').textContent = 'Connected';
+                ws.send(JSON.stringify({ type: 'get_config' }));
+            };
+
+            ws.onclose = () => {
+                document.getElementById('statusDot').classList.remove('connected');
+                document.getElementById('statusText').textContent = 'Disconnected';
+                setTimeout(connect, 2000);
+            };
+
+            ws.onerror = () => {
+                ws.close();
+            };
+
+            ws.onmessage = (event) => {
+                if (typeof event.data === 'string') {
+                    const data = JSON.parse(event.data);
+                    if (data.type === 'config') {
+                        document.getElementById('gSlider').value = data.G;
+                        document.getElementById('gValue').textContent = data.G.toFixed(2);
+                        document.getElementById('particleSlider').value = data.n_particles;
+                        document.getElementById('particleValue').textContent = data.n_particles;
+                        document.getElementById('thetaSlider').value = data.theta;
+                        document.getElementById('thetaValue').textContent = data.theta.toFixed(2);
+                        document.getElementById('dtSlider').value = data.dt;
+                        document.getElementById('dtValue').textContent = data.dt.toFixed(3);
+                        document.getElementById('spfSlider').value = data.steps_per_frame;
+                        document.getElementById('spfValue').textContent = data.steps_per_frame;
+                    }
+                } else {
+                    const buf = event.data;
+                    const view = new DataView(buf);
+
+                    let offset = 0;
+                    const n = view.getUint32(offset, true);
+                    offset += 4;
+
+                    const ke = view.getFloat32(offset, true);
+                    offset += 4;
+
+                    const pe = view.getFloat32(offset, true);
+                    offset += 4;
+
+                    const totalE = view.getFloat32(offset, true);
+                    offset += 4;
+
+                    const cCount = view.getUint32(offset, true);
+                    offset += 4;
+
+                    const received = new Float32Array(buf, offset, n * 3);
+                    offset += n * 3 * 4;
+
+                    const collisions = [];
+                    if (cCount > 0) {
+                        const idxView = new Int32Array(buf, offset, cCount);
+                        for (let i = 0; i < cCount; i++) {
+                            collisions.push(idxView[i]);
+                        }
+                    }
+
+                    updateParticles(received, n, collisions);
+
+                    energyHistory.ke.push(ke);
+                    energyHistory.pe.push(pe);
+                    energyHistory.total.push(totalE);
+                    if (energyHistory.ke.length > ENERGY_HISTORY_LEN) {
+                        energyHistory.ke.shift();
+                        energyHistory.pe.shift();
+                        energyHistory.total.shift();
+                    }
+
+                    if (initialTotalEnergy === null && n > 0) {
+                        initialTotalEnergy = totalE;
+                    }
+
+                    if (initialTotalEnergy !== null && Math.abs(initialTotalEnergy) > 1e-10) {
+                        energyDeviation = Math.abs((totalE - initialTotalEnergy) / initialTotalEnergy);
+                    } else {
+                        energyDeviation = 0;
+                    }
+
+                    document.getElementById('keVal').textContent = ke.toFixed(1);
+                    document.getElementById('peVal').textContent = pe.toFixed(1);
+                    const dePercent = (energyDeviation * 100).toFixed(2);
+                    const deEl = document.getElementById('deVal');
+                    deEl.textContent = dePercent + '%';
+                    deEl.style.color = energyDeviation > ENERGY_DEVIATION_THRESHOLD ? '#ff6b6b' : '#4d8eff';
+
+                    const alertEl = document.getElementById('collision-alert');
+                    if (energyDeviation > ENERGY_DEVIATION_THRESHOLD && collisions.length > 0) {
+                        alertEl.style.display = 'block';
+                        alertEl.textContent = `⚠ Energy Δ${dePercent}% — ${collisions.length} collision particles detected (click to focus)`;
+                    } else {
+                        alertEl.style.display = 'none';
+                    }
+                }
+            };
+        }
+
+        function sendCommand(type, value) {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type, value }));
+            }
+        }
+
+        document.getElementById('gSlider').addEventListener('input', (e) => {
+            const v = parseFloat(e.target.value);
+            document.getElementById('gValue').textContent = v.toFixed(2);
+            sendCommand('set_G', v);
+        });
+
+        document.getElementById('particleSlider').addEventListener('input', (e) => {
+            const v = parseInt(e.target.value);
+            document.getElementById('particleValue').textContent = v;
+            sendCommand('set_particle_count', v);
+        });
+
+        document.getElementById('thetaSlider').addEventListener('input', (e) => {
+            const v = parseFloat(e.target.value);
+            document.getElementById('thetaValue').textContent = v.toFixed(2);
+            sendCommand('set_theta', v);
+        });
+
+        document.getElementById('dtSlider').addEventListener('input', (e) => {
+            const v = parseFloat(e.target.value);
+            document.getElementById('dtValue').textContent = v.toFixed(3);
+            sendCommand('set_dt', v);
+        });
+
+        document.getElementById('spfSlider').addEventListener('input', (e) => {
+            const v = parseInt(e.target.value);
+            document.getElementById('spfValue').textContent = v;
+            sendCommand('set_steps_per_frame', v);
+        });
+
+        window.togglePause = function() {
+            paused = !paused;
+            const btn = document.getElementById('pauseBtn');
+            if (paused) {
+                btn.textContent = 'Resume';
+                btn.classList.add('active');
+                sendCommand('pause');
+            } else {
+                btn.textContent = 'Pause';
+                btn.classList.remove('active');
+                sendCommand('resume');
+            }
+        };
+
+        window.resetSim = function() {
+            sendCommand('reset');
+            currentCount = 0;
+            initialTotalEnergy = null;
+            energyDeviation = 0;
+            energyHistory.ke.length = 0;
+            energyHistory.pe.length = 0;
+            energyHistory.total.length = 0;
+            focusedCollisionCenter = null;
+            geometry.setDrawRange(0, 0);
+            trailGeometry.setDrawRange(0, 0);
+            collisionGeometry.setDrawRange(0, 0);
+            collisionRing.visible = false;
+            document.getElementById('collision-alert').style.display = 'none';
+            document.getElementById('focus-info').style.display = 'none';
+        };
+
+        window.unfocusCollision = function() {
+            focusedCollisionCenter = null;
+            document.getElementById('focus-info').style.display = 'none';
+        };
+
+        document.getElementById('collision-alert').addEventListener('click', () => {
+            if (focusedCollisionCenter && collisionIndices.length > 0) {
+                const target = focusedCollisionCenter.clone();
+                const offset = new THREE.Vector3(15, 10, 15);
+                const newTarget = target.clone().add(offset);
+
+                const startTarget = controls.target.clone();
+                const startPos = camera.position.clone();
+                const duration = 800;
+                const startTime = performance.now();
+
+                function animateCamera(now) {
+                    const t = Math.min((now - startTime) / duration, 1);
+                    const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+                    controls.target.lerpVectors(startTarget, target, ease);
+                    camera.position.lerpVectors(startPos, newTarget, ease);
+
+                    if (t < 1) {
+                        requestAnimationFrame(animateCamera);
+                    }
+                }
+                requestAnimationFrame(animateCamera);
+
+                document.getElementById('focus-info').style.display = 'block';
+                const cx = target.x.toFixed(1);
+                const cy = target.y.toFixed(1);
+                const cz = target.z.toFixed(1);
+                document.getElementById('focusDetail').textContent =
+                    `Center: (${cx}, ${cy}, ${cz}) | Particles: ${collisionIndices.length} | ΔE: ${(energyDeviation * 100).toFixed(2)}%`;
+            }
+        });
+
+        const raycaster = new THREE.Raycaster();
+        raycaster.params.Points.threshold = 2.0;
+
+        renderer.domElement.addEventListener('click', (event) => {
+            if (collisionIndices.length === 0) return;
+
+            const mouse = new THREE.Vector2(
+                (event.clientX / window.innerWidth) * 2 - 1,
+                -(event.clientY / window.innerHeight) * 2 + 1
+            );
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObject(collisionPoints);
+
+            if (intersects.length > 0) {
+                const point = intersects[0].point;
+                const offset = new THREE.Vector3(10, 8, 10);
+                const newTarget = point.clone().add(offset);
+
+                const startTarget = controls.target.clone();
+                const startPos = camera.position.clone();
+                const duration = 600;
+                const startTime = performance.now();
+
+                function animateCamera(now) {
+                    const t = Math.min((now - startTime) / duration, 1);
+                    const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+                    controls.target.lerpVectors(startTarget, point, ease);
+                    camera.position.lerpVectors(startPos, newTarget, ease);
+
+                    if (t < 1) requestAnimationFrame(animateCamera);
+                }
+                requestAnimationFrame(animateCamera);
+
+                document.getElementById('focus-info').style.display = 'block';
+                document.getElementById('focusDetail').textContent =
+                    `Clicked: (${point.x.toFixed(1)}, ${point.y.toFixed(1)}, ${point.z.toFixed(1)}) | Collision particles: ${collisionIndices.length}`;
+            }
+        });
+
+        let frameCount = 0;
+        let lastFpsTime = performance.now();
+        let fpsDisplay = 0;
+        let lastChartDraw = 0;
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            frameCount++;
+            const now = performance.now();
+            if (now - lastFpsTime >= 1000) {
+                fpsDisplay = frameCount;
+                frameCount = 0;
+                lastFpsTime = now;
+            }
+
+            document.getElementById('fpsVal').textContent = fpsDisplay;
+            document.getElementById('particleStat').textContent = currentCount;
+
+            const simSpeed = (parseFloat(document.getElementById('dtSlider').value) * parseInt(document.getElementById('spfSlider').value) * fpsDisplay).toFixed(2);
+            document.getElementById('simSpeedVal').textContent = simSpeed + ' t/s';
+
+            collisionMaterial.uniforms.uTime.value = now * 0.001;
+
+            if (collisionRing.visible) {
+                collisionRing.lookAt(camera.position);
+                const scale = 2 + Math.sin(now * 0.003) * 0.5;
+                collisionRing.scale.set(scale, scale, scale);
+                collisionRingMaterial.opacity = 0.3 + 0.2 * Math.sin(now * 0.005);
+            }
+
+            if (now - lastChartDraw > 100) {
+                drawEnergyChart();
+                lastChartDraw = now;
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        connect();
+        animate();
+    </script>
+</body>
+</html>

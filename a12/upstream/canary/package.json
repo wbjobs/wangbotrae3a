@@ -1,0 +1,12 @@
+{
+  "name": "upstream-canary",
+  "version": "2.0.0",
+  "description": "Canary version (v2) upstream service",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

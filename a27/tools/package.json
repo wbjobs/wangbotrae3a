@@ -1,0 +1,11 @@
+{
+  "name": "drm-tools",
+  "version": "1.0.0",
+  "description": "DRM 视频加密工具",
+  "main": "encrypt-video.js",
+  "scripts": {
+    "encrypt": "node encrypt-video.js"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

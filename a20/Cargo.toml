@@ -1,0 +1,37 @@
+[package]
+name = "fuzztool"
+version = "0.1.0"
+edition = "2021"
+description = "二进制协议模糊测试与崩溃分析工具"
+
+[dependencies]
+clap = { version = "4.4", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+anyhow = "1.0"
+thiserror = "1.0"
+rand = "0.8"
+rand_pcg = "0.3"
+sha2 = "0.10"
+hex = "0.4"
+pnet = "0.34"
+pnet_packet = "0.34"
+petgraph = "0.6"
+regex = "1.10"
+chrono = { version = "0.4", features = ["serde"] }
+indicatif = "0.17"
+num-traits = "0.2"
+byteorder = "1.5"
+uuid = { version = "1.0", features = ["v4", "serde"] }
+
+[dev-dependencies]
+tempfile = "3.9"
+
+[[bin]]
+name = "fuzz"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

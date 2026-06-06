@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  sfu-server:
+    build: ./sfu_server
+    container_name: teleop-sfu
+    ports:
+      - "8080:8080"
+      - "30000-31000:30000-31000/udp"
+    environment:
+      - NODE_ENV=production
+      - PORT=8080
+      - RTC_MIN_PORT=30000
+      - RTC_MAX_PORT=31000
+    volumes:
+      - ./data:/app/data
+    networks:
+      - teleop-net
+
+  web-client:
+    build: ./web_client
+    container_name: teleop-web
+    ports:
+      - "3000:80"
+    environment:
+      - REACT_APP_SFU_URL=ws://localhost:8080
+    depends_on:
+      - sfu-server
+    networks:
+      - teleop-net
+
+  ros2-robot:
+    build: ./ros2_ws
+    container_name: teleop-robot
+    privileged: true
+    network_mode: host
+    volumes:
+      - /dev:/dev
+    environment:
+      - ROS_DOMAIN_ID=0
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - SFU_SIGNALING_URL=ws://localhost:8080
+    depends_on:
+      - sfu-server
+
+networks:
+  teleop-net:
+    driver: bridge

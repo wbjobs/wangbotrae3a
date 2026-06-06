@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package bim.scene;
+
+option go_package = "github.com/bim-platform/proto/gen/go/scene";
+
+message Transform {
+  repeated double position = 1;
+  repeated double rotation = 2;
+  repeated double scale = 3;
+}
+
+message Material {
+  string id = 1;
+  string name = 2;
+  repeated float color = 3;
+  float metallic = 4;
+  float roughness = 5;
+  float opacity = 6;
+}
+
+enum LODLevel {
+  LOD_0 = 0;
+  LOD_1 = 1;
+  LOD_2 = 2;
+  LOD_3 = 3;
+}
+
+message GeometryData {
+  LODLevel lod_level = 1;
+  string gltf_url = 2;
+  uint32 vertex_count = 3;
+  uint32 triangle_count = 4;
+}
+
+message BIMComponent {
+  string id = 1;
+  string parent_id = 2;
+  string name = 3;
+  string type = 4;
+  Transform transform = 5;
+  repeated string children = 6;
+  map<string, string> properties = 7;
+  string material_id = 8;
+  repeated GeometryData geometries = 9;
+  bool visible = 10;
+  int64 version = 11;
+}
+
+message SceneGraph {
+  string id = 1;
+  string name = 2;
+  map<string, BIMComponent> nodes = 3;
+  string root_id = 4;
+  int64 version = 5;
+  map<string, Material> materials = 6;
+}

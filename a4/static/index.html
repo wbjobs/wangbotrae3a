@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N-Body 天体轨道模拟器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0f;
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .canvas-container {
+            flex: 1;
+            position: relative;
+            background: radial-gradient(ellipse at center, #0f0f1a 0%, #050508 100%);
+        }
+
+        #canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .sidebar {
+            width: 320px;
+            background: rgba(15, 15, 25, 0.95);
+            border-left: 1px solid rgba(100, 150, 255, 0.2);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            overflow-y: auto;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #64b5f6, #7c4dff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
+        }
+
+        .header .subtitle {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .status-panel {
+            background: rgba(100, 150, 255, 0.05);
+            border: 1px solid rgba(100, 150, 255, 0.15);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .status-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-label {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .status-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #64b5f6;
+            font-family: 'Courier New', monospace;
+        }
+
+        .status-value.connected {
+            color: #4caf50;
+        }
+
+        .status-value.disconnected {
+            color: #f44336;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .control-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .control-value {
+            font-family: 'Courier New', monospace;
+            color: #7c4dff;
+            font-weight: 600;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(100, 150, 255, 0.1);
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(135deg, #64b5f6, #7c4dff);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(124, 77, 255, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #64b5f6, #7c4dff);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(124, 77, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .checkbox {
+            width: 18px;
+            height: 18px;
+            accent-color: #7c4dff;
+            cursor: pointer;
+        }
+
+        .section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.4);
+            margin-bottom: 8px;
+        }
+
+        .trail-length-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .fps-counter {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #4caf50;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="canvas-container">
+            <canvas id="canvas"></canvas>
+            <div class="fps-counter" id="fpsCounter">FPS: 0</div>
+        </div>
+        <div class="sidebar">
+            <div class="header">
+                <h1>N-Body 模拟器</h1>
+                <p class="subtitle">天体轨道引力系统可视化</p>
+            </div>
+
+            <div class="status-panel">
+                <div class="status-item">
+                    <span class="status-label">连接状态</span>
+                    <span class="status-value disconnected" id="connectionStatus">未连接</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">天体数量</span>
+                    <span class="status-value" id="bodyCount">0</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">接收帧率</span>
+                    <span class="status-value" id="frameRate">0</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">系统能量</span>
+                    <span class="status-value" id="systemEnergy">0.00</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">积分算法</span>
+                    <span class="status-value">Velocity Verlet</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">引力算法</span>
+                    <span class="status-value" id="gravityAlgorithm">空间哈希</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">模拟倍速</span>
+                    <span class="status-value" id="speedValue">1.0x</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <span class="section-title">模拟控制</span>
+                <div>
+                    <div class="control-label">
+                        <span>天体数量</span>
+                        <span class="control-value" id="numBodiesValue">50</span>
+                    </div>
+                    <input type="range" class="slider" id="numBodies" min="5" max="2000" value="50" step="5">
+                </div>
+                <div>
+                    <div class="control-label">
+                        <span>模拟倍速</span>
+                        <span class="control-value" id="simSpeedValue">1.0x</span>
+                    </div>
+                    <input type="range" class="slider" id="simSpeed" min="0.1" max="10" value="1" step="0.1">
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" id="resetBtn">重置</button>
+                    <button class="btn btn-secondary" id="pauseBtn">暂停</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <span class="section-title">算法设置</span>
+                <label class="checkbox-group">
+                    <input type="checkbox" class="checkbox" id="useOptimization" checked>
+                    <span>启用空间哈希优化</span>
+                </label>
+                <div>
+                    <div class="control-label">
+                        <span>Theta 参数 (精度)</span>
+                        <span class="control-value" id="thetaValue">0.5</span>
+                    </div>
+                    <input type="range" class="slider" id="theta" min="0.1" max="2.0" value="0.5" step="0.05">
+                </div>
+            </div>
+
+            <div class="control-group">
+                <span class="section-title">显示设置</span>
+                <div>
+                    <div class="control-label">
+                        <span>天体大小</span>
+                        <span class="control-value" id="bodySizeValue">1.0</span>
+                    </div>
+                    <input type="range" class="slider" id="bodySize" min="0.5" max="3" value="1" step="0.1">
+                </div>
+                <div class="trail-length-group">
+                    <div class="control-label">
+                        <span>轨迹长度</span>
+                        <span class="control-value" id="trailLengthValue">30</span>
+                    </div>
+                    <input type="range" class="slider" id="trailLength" min="0" max="120" value="30" step="5">
+                </div>
+                <label class="checkbox-group">
+                    <input type="checkbox" class="checkbox" id="showTrails" checked>
+                    <span>显示运动轨迹</span>
+                </label>
+                <label class="checkbox-group">
+                    <input type="checkbox" class="checkbox" id="showStars" checked>
+                    <span>显示背景星空</span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const fpsCounter = document.getElementById('fpsCounter');
+        const connectionStatus = document.getElementById('connectionStatus');
+        const bodyCountEl = document.getElementById('bodyCount');
+        const frameRateEl = document.getElementById('frameRate');
+        const numBodiesSlider = document.getElementById('numBodies');
+        const numBodiesValue = document.getElementById('numBodiesValue');
+        const bodySizeSlider = document.getElementById('bodySize');
+        const bodySizeValue = document.getElementById('bodySizeValue');
+        const trailLengthSlider = document.getElementById('trailLength');
+        const trailLengthValue = document.getElementById('trailLengthValue');
+        const showTrailsCheckbox = document.getElementById('showTrails');
+        const showStarsCheckbox = document.getElementById('showStars');
+        const resetBtn = document.getElementById('resetBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const systemEnergyEl = document.getElementById('systemEnergy');
+        const gravityAlgorithmEl = document.getElementById('gravityAlgorithm');
+        const speedValueEl = document.getElementById('speedValue');
+        const simSpeedSlider = document.getElementById('simSpeed');
+        const simSpeedValue = document.getElementById('simSpeedValue');
+        const useOptimizationCheckbox = document.getElementById('useOptimization');
+        const thetaSlider = document.getElementById('theta');
+        const thetaValue = document.getElementById('thetaValue');
+
+        let ws = null;
+        let frameData = null;
+        let initialEnergy = null;
+        let currentStats = {};
+        let lastFrameTime = performance.now();
+        let frameCount = 0;
+        let fps = 0;
+        let isPaused = false;
+        let trailHistory = [];
+        let trailLength = 30;
+        let bodySize = 1.0;
+        let showTrails = true;
+        let showStars = true;
+        let bounds = 10.0;
+        let stars = [];
+
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            generateStars();
+        }
+
+        function generateStars() {
+            stars = [];
+            const starCount = Math.floor((canvas.width * canvas.height) / 10000);
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 1.5 + 0.5,
+                    brightness: Math.random() * 0.5 + 0.5
+                });
+            }
+        }
+
+        function connect() {
+            const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${location.host}/ws/simulate`;
+            ws = new WebSocket(wsUrl);
+
+            ws.onopen = () => {
+                connectionStatus.textContent = '已连接';
+                connectionStatus.className = 'status-value connected';
+            };
+
+            ws.onmessage = (event) => {
+                if (isPaused) return;
+                try {
+                    frameData = JSON.parse(event.data);
+                    bounds = frameData.bounds;
+                    updateTrailHistory(frameData.coordinates);
+                    updateFPS();
+                    if (frameData.energy !== undefined) {
+                        if (initialEnergy === null) {
+                            initialEnergy = frameData.energy;
+                        }
+                        const driftPercent = initialEnergy !== 0 
+                            ? ((frameData.energy - initialEnergy) / Math.abs(initialEnergy) * 100).toFixed(2)
+                            : '0.00';
+                        systemEnergyEl.textContent = `${frameData.energy.toFixed(2)} (${driftPercent}%)`;
+                    }
+                    if (frameData.stats !== undefined) {
+                        currentStats = frameData.stats;
+                        const algo = currentStats.algorithm || (currentStats.use_optimization ? 'Spatial Hash' : 'Direct Sum');
+                        gravityAlgorithmEl.textContent = algo === 'Spatial Hash' ? '空间哈希' : '直接求和';
+                        speedValueEl.textContent = `${currentStats.speed.toFixed(1)}x`;
+                    }
+                } catch (e) {
+                    console.error('Parse error:', e);
+                }
+            };
+
+            ws.onclose = () => {
+                connectionStatus.textContent = '已断开';
+                connectionStatus.className = 'status-value disconnected';
+                setTimeout(connect, 2000);
+            };
+
+            ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+            };
+        }
+
+        function updateTrailHistory(coordinates) {
+            if (!coordinates) return;
+            trailHistory.push(coordinates.map(c => [...c]));
+            if (trailHistory.length > trailLength) {
+                trailHistory.shift();
+            }
+        }
+
+        function updateFPS() {
+            frameCount++;
+            const now = performance.now();
+            if (now - lastFrameTime >= 1000) {
+                fps = frameCount;
+                frameCount = 0;
+                lastFrameTime = now;
+                fpsCounter.textContent = `FPS: ${fps}`;
+                frameRateEl.textContent = fps;
+            }
+        }
+
+        function worldToScreen(x, y) {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const scale = Math.min(canvas.width, canvas.height) / (2 * bounds) * 0.9;
+            return {
+                x: centerX + x * scale,
+                y: centerY - y * scale
+            };
+        }
+
+        function drawStars() {
+            if (!showStars) return;
+            for (const star of stars) {
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.brightness * 0.6})`;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawTrails() {
+            if (!showTrails || trailLength === 0 || trailHistory.length < 2) return;
+
+            for (let bodyIdx = 0; bodyIdx < trailHistory[0].length; bodyIdx++) {
+                for (let t = 1; t < trailHistory.length; t++) {
+                    const prev = trailHistory[t - 1][bodyIdx];
+                    const curr = trailHistory[t][bodyIdx];
+                    if (!prev || !curr) continue;
+
+                    const prevScreen = worldToScreen(prev[0], prev[1]);
+                    const currScreen = worldToScreen(curr[0], curr[1]);
+
+                    const alpha = (t / trailHistory.length) * 0.4;
+                    ctx.strokeStyle = `rgba(100, 181, 246, ${alpha})`;
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(prevScreen.x, prevScreen.y);
+                    ctx.lineTo(currScreen.x, currScreen.y);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        function drawBodies() {
+            if (!frameData || !frameData.coordinates) return;
+
+            const coords = frameData.coordinates;
+            const masses = frameData.masses || [];
+
+            bodyCountEl.textContent = coords.length;
+
+            for (let i = 0; i < coords.length; i++) {
+                const [x, y] = coords[i];
+                const mass = masses[i] || 1;
+                const screen = worldToScreen(x, y);
+
+                const radius = Math.sqrt(mass) * 3 * bodySize;
+
+                const gradient = ctx.createRadialGradient(
+                    screen.x, screen.y, 0,
+                    screen.x, screen.y, radius * 3
+                );
+                gradient.addColorStop(0, `rgba(255, 255, 255, 0.9)`);
+                gradient.addColorStop(0.3, `rgba(124, 77, 255, 0.6)`);
+                gradient.addColorStop(0.6, `rgba(100, 181, 246, 0.3)`);
+                gradient.addColorStop(1, 'rgba(100, 181, 246, 0)');
+
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(screen.x, screen.y, radius * 3, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(screen.x, screen.y, radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function render() {
+            ctx.fillStyle = 'rgba(5, 5, 10, 0.3)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            drawStars();
+            drawTrails();
+            drawBodies();
+
+            requestAnimationFrame(render);
+        }
+
+        function sendCommand(action, data = {}) {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ action, ...data }));
+            }
+        }
+
+        numBodiesSlider.addEventListener('input', (e) => {
+            const value = parseInt(e.target.value);
+            numBodiesValue.textContent = value;
+        });
+
+        numBodiesSlider.addEventListener('change', (e) => {
+            const value = parseInt(e.target.value);
+            sendCommand('set_num_bodies', { count: value });
+            trailHistory = [];
+        });
+
+        bodySizeSlider.addEventListener('input', (e) => {
+            bodySize = parseFloat(e.target.value);
+            bodySizeValue.textContent = bodySize.toFixed(1);
+        });
+
+        trailLengthSlider.addEventListener('input', (e) => {
+            trailLength = parseInt(e.target.value);
+            trailLengthValue.textContent = trailLength;
+            if (trailHistory.length > trailLength) {
+                trailHistory = trailHistory.slice(-trailLength);
+            }
+        });
+
+        showTrailsCheckbox.addEventListener('change', (e) => {
+            showTrails = e.target.checked;
+            if (!showTrails) {
+                trailHistory = [];
+            }
+        });
+
+        showStarsCheckbox.addEventListener('change', (e) => {
+            showStars = e.target.checked;
+        });
+
+        resetBtn.addEventListener('click', () => {
+            sendCommand('reset');
+            trailHistory = [];
+        });
+
+        pauseBtn.addEventListener('click', () => {
+            isPaused = !isPaused;
+            pauseBtn.textContent = isPaused ? '继续' : '暂停';
+        });
+
+        simSpeedSlider.addEventListener('input', (e) => {
+            const value = parseFloat(e.target.value);
+            simSpeedValue.textContent = `${value.toFixed(1)}x`;
+        });
+
+        simSpeedSlider.addEventListener('change', (e) => {
+            const value = parseFloat(e.target.value);
+            sendCommand('set_speed', { speed: value });
+        });
+
+        useOptimizationCheckbox.addEventListener('change', (e) => {
+            const enabled = e.target.checked;
+            const theta = parseFloat(thetaSlider.value);
+            sendCommand('set_optimization', { enabled, theta });
+            trailHistory = [];
+        });
+
+        thetaSlider.addEventListener('input', (e) => {
+            const value = parseFloat(e.target.value);
+            thetaValue.textContent = value.toFixed(2);
+        });
+
+        thetaSlider.addEventListener('change', (e) => {
+            const value = parseFloat(e.target.value);
+            const enabled = useOptimizationCheckbox.checked;
+            sendCommand('set_optimization', { enabled, theta: value });
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        connect();
+        render();
+    </script>
+</body>
+</html>

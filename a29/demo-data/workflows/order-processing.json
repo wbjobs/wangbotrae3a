@@ -1,0 +1,32 @@
+{
+  "id": "order-processing",
+  "name": "订单处理工作流",
+  "version": "1.0.0",
+  "steps": [
+    {
+      "id": "s1",
+      "functionId": "inventory-check",
+      "name": "1. 库存检查",
+      "input": {}
+    },
+    {
+      "id": "s2",
+      "functionId": "payment-process",
+      "name": "2. 支付处理",
+      "input": {}
+    },
+    {
+      "id": "s3",
+      "functionId": "order-create",
+      "name": "3. 创建订单",
+      "input": {}
+    },
+    {
+      "id": "s4",
+      "functionId": "delivery-schedule",
+      "name": "4. 安排配送",
+      "input": {}
+    }
+  ],
+  "onFailure": "rollback"
+}

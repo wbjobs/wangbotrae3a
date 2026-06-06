@@ -1,0 +1,24 @@
+{
+  "name": "api-gateway-multi-module",
+  "version": "1.0.0",
+  "description": "Multi-module API Gateway with dynamic routing, traffic dyeing, and load balancing",
+  "workspaces": [
+    "gateway",
+    "upstream/*"
+  ],
+  "scripts": {
+    "start:gateway": "node gateway/src/index.js",
+    "start:gateway:local": "cross-env CONFIG_PATH=./config/routes.local.json node gateway/src/index.js",
+    "start:upstream-normal": "node upstream/normal/src/index.js",
+    "start:upstream-canary": "node upstream/canary/src/index.js",
+    "dev": "concurrently \"npm:start:upstream-normal\" \"npm:start:upstream-canary\" \"npm:start:gateway:local\"",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "cross-env": "^7.0.3"
+  }
+}

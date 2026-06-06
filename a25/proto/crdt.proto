@@ -1,0 +1,87 @@
+syntax = "proto3";
+
+package bim.crdt;
+
+option go_package = "github.com/bim-platform/proto/gen/go/crdt";
+
+import "scene.proto";
+
+enum OperationType {
+  OP_UNKNOWN = 0;
+  OP_CREATE = 1;
+  OP_DELETE = 2;
+  OP_UPDATE_TRANSFORM = 3;
+  OP_UPDATE_PROPERTIES = 4;
+  OP_UPDATE_MATERIAL = 5;
+  OP_ADD_CHILD = 6;
+  OP_REMOVE_CHILD = 7;
+  OP_SET_VISIBILITY = 8;
+}
+
+message VectorClock {
+  map<string, int64> clocks = 1;
+}
+
+message CRDTOperation {
+  string id = 1;
+  OperationType type = 2;
+  string scene_id = 3;
+  string component_id = 4;
+  string user_id = 5;
+  int64 timestamp = 6;
+  VectorClock vector_clock = 7;
+  
+  oneof payload {
+    CreatePayload create = 8;
+    DeletePayload delete = 9;
+    UpdateTransformPayload update_transform = 10;
+    UpdatePropertiesPayload update_properties = 11;
+    UpdateMaterialPayload update_material = 12;
+    AddChildPayload add_child = 13;
+    RemoveChildPayload remove_child = 14;
+    SetVisibilityPayload set_visibility = 15;
+  }
+}
+
+message CreatePayload {
+  scene.BIMComponent component = 1;
+}
+
+message DeletePayload {}
+
+message UpdateTransformPayload {
+  scene.Transform transform = 1;
+}
+
+message UpdatePropertiesPayload {
+  map<string, string> properties = 1;
+}
+
+message UpdateMaterialPayload {
+  string material_id = 1;
+}
+
+message AddChildPayload {
+  string child_id = 1;
+  int32 index = 2;
+}
+
+message RemoveChildPayload {
+  string child_id = 1;
+}
+
+message SetVisibilityPayload {
+  bool visible = 1;
+}
+
+message OperationBatch {
+  repeated CRDTOperation operations = 1;
+  int64 batch_timestamp = 2;
+}
+
+message ConflictResolution {
+  string resolved_operation_id = 1;
+  repeated string conflicting_operation_ids = 2;
+  string resolution_strategy = 3;
+  CRDTOperation merged_operation = 4;
+}

@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  api-gateway:
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - CONFIG_PATH=/app/config/routes.json
+      - LB_STRATEGY=weighted_round_robin
+      - NODE_ENV=production
+    volumes:
+      - ./config:/app/config:ro
+    depends_on:
+      - upstream-normal
+      - upstream-canary
+    networks:
+      - api-gateway-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/gateway/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  upstream-normal:
+    build:
+      context: ./upstream/normal
+      dockerfile: Dockerfile
+    container_name: upstream-normal
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - NODE_ENV=production
+    networks:
+      - api-gateway-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+
+  upstream-canary:
+    build:
+      context: ./upstream/canary
+      dockerfile: Dockerfile
+    container_name: upstream-canary
+    ports:
+      - "3002:3002"
+    environment:
+      - PORT=3002
+      - NODE_ENV=production
+    networks:
+      - api-gateway-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+
+networks:
+  api-gateway-network:
+    driver: bridge
+    name: api-gateway-network

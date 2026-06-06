@@ -1,0 +1,39 @@
+{
+  "targets": {
+    "debug": {
+      "binaryFile": "build/debug.wasm",
+      "textFile": "build/debug.wat",
+      "sourceMap": true,
+      "debug": true
+    },
+    "release": {
+      "binaryFile": "build/release.wasm",
+      "textFile": "build/release.wat",
+      "sourceMap": false,
+      "optimizeLevel": 3,
+      "shrinkLevel": 0,
+      "converge": false,
+      "noAssert": false
+    }
+  },
+  "entries": [
+    "assembly/index.ts"
+  ],
+  "options": {
+    "bindings": "esm",
+    "exportRuntime": true,
+    "runtime": "stub",
+    "importMemory": true,
+    "initialMemory": 256,
+    "maximumMemory": 512,
+    "sharedMemory": false,
+    "tableBase": 0,
+    "memoryBase": 1024,
+    "features": [
+      "bulk-memory",
+      "mutable-globals",
+      "nontrapping-f2i",
+      "sign-extension"
+    ]
+  }
+}

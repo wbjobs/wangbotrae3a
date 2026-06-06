@@ -1,0 +1,14 @@
+{
+  "name": "crdt-todo-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "yjs": "^13.6.23"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0"
+  }
+}

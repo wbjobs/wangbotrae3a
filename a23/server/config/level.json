@@ -1,0 +1,150 @@
+{
+  "name": "Default Arena",
+  "description": "默认竞技场",
+  "gravity": 980,
+  "width": 1200,
+  "height": 800,
+  "bodies": [
+    {
+      "id": 1,
+      "type": "static",
+      "x": 600,
+      "y": 780,
+      "width": 1200,
+      "height": 40,
+      "color": "#4A4A4A"
+    },
+    {
+      "id": 2,
+      "type": "static",
+      "x": 20,
+      "y": 400,
+      "width": 40,
+      "height": 800,
+      "color": "#4A4A4A"
+    },
+    {
+      "id": 3,
+      "type": "static",
+      "x": 1180,
+      "y": 400,
+      "width": 40,
+      "height": 800,
+      "color": "#4A4A4A"
+    },
+    {
+      "id": 4,
+      "type": "static",
+      "x": 300,
+      "y": 600,
+      "width": 200,
+      "height": 20,
+      "color": "#6B8E23"
+    },
+    {
+      "id": 5,
+      "type": "static",
+      "x": 900,
+      "y": 600,
+      "width": 200,
+      "height": 20,
+      "color": "#6B8E23"
+    },
+    {
+      "id": 6,
+      "type": "static",
+      "x": 600,
+      "y": 480,
+      "width": 200,
+      "height": 20,
+      "color": "#6B8E23"
+    },
+    {
+      "id": 7,
+      "type": "static",
+      "x": 150,
+      "y": 400,
+      "width": 150,
+      "height": 20,
+      "color": "#6B8E23"
+    },
+    {
+      "id": 8,
+      "type": "static",
+      "x": 1050,
+      "y": 400,
+      "width": 150,
+      "height": 20,
+      "color": "#6B8E23"
+    },
+    {
+      "id": 9,
+      "type": "dynamic",
+      "x": 400,
+      "y": 300,
+      "width": 60,
+      "height": 60,
+      "mass": 1.5,
+      "color": "#FFD700"
+    },
+    {
+      "id": 10,
+      "type": "dynamic",
+      "x": 800,
+      "y": 300,
+      "width": 60,
+      "height": 60,
+      "mass": 1.5,
+      "color": "#FFD700"
+    },
+    {
+      "id": 11,
+      "type": "dynamic",
+      "x": 600,
+      "y": 200,
+      "width": 80,
+      "height": 40,
+      "mass": 2.0,
+      "color": "#FF6347"
+    },
+    {
+      "id": 12,
+      "type": "dynamic",
+      "x": 500,
+      "y": 100,
+      "width": 40,
+      "height": 40,
+      "mass": 1.0,
+      "color": "#9370DB"
+    },
+    {
+      "id": 13,
+      "type": "dynamic",
+      "x": 700,
+      "y": 100,
+      "width": 40,
+      "height": 40,
+      "mass": 1.0,
+      "color": "#9370DB"
+    },
+    {
+      "id": 14,
+      "type": "static",
+      "x": 600,
+      "y": 700,
+      "width": 100,
+      "height": 20,
+      "color": "#CD853F"
+    },
+    {
+      "id": 15,
+      "type": "dynamic",
+      "x": 600,
+      "y": 650,
+      "width": 50,
+      "height": 50,
+      "mass": 1.0,
+      "color": "#00CED1"
+    }
+  ]
+}

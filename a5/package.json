@@ -1,0 +1,13 @@
+{
+  "name": "ecs-shooter-game",
+  "version": "1.0.0",
+  "description": "ECS架构 2D弹幕射击游戏引擎",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "npx http-server -p 8080"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}

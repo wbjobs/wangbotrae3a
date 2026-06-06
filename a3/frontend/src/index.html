@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRDT 协同待办事项</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>CRDT 协同待办事项</h1>
+      <div class="connection-status" id="connectionStatus">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">检测中...</span>
+      </div>
+    </header>
+
+    <div class="doc-selector">
+      <label for="docIdInput">共享清单 ID：</label>
+      <input type="text" id="docIdInput" placeholder="输入清单 ID 以加入或创建" />
+      <button id="joinBtn" class="btn btn-primary">加入/创建</button>
+      <button id="newDocBtn" class="btn btn-secondary">新建清单</button>
+    </div>
+
+    <div id="todoContainer" class="todo-container" style="display:none;">
+      <div class="todo-header">
+        <h2 id="docTitle">待办清单</h2>
+        <div class="sync-info">
+          <span id="syncInfo">就绪</span>
+          <button id="syncNowBtn" class="btn btn-small" title="立即同步">🔄 同步</button>
+        </div>
+      </div>
+
+      <div class="todo-input-row">
+        <input type="text" id="todoInput" placeholder="添加新任务..." />
+        <button id="addBtn" class="btn btn-primary">添加</button>
+      </div>
+
+      <div class="todo-filters">
+        <button class="filter-btn active" data-filter="all">全部</button>
+        <button class="filter-btn" data-filter="active">进行中</button>
+        <button class="filter-btn" data-filter="completed">已完成</button>
+      </div>
+
+      <ul id="todoList" class="todo-list"></ul>
+
+      <div class="todo-footer">
+        <span id="todoCount">0 项任务</span>
+        <button id="clearCompletedBtn" class="btn btn-small btn-danger">清除已完成</button>
+      </div>
+
+      <div class="offline-queue" id="offlineQueue" style="display:none;">
+        <span>📋 离线待同步操作: <strong id="pendingCount">0</strong></span>
+      </div>
+    </div>
+
+    <div id="welcomeMsg" class="welcome">
+      <p>👋 输入清单 ID 加入已有清单，或点击"新建清单"创建新清单</p>
+      <p class="hint">支持离线编辑，上线后自动同步合并</p>
+    </div>
+  </div>
+
+  <script src="./bundle.js"></script>
+</body>
+</html>

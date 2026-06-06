@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://bblockentity001"]
+
+[ext_resource type="Script" path="res://scripts/block_entity.gd" id="1_block"]
+
+[node name="BlockEntity" type="StaticBody2D"]
+script = ExtResource("1_block")

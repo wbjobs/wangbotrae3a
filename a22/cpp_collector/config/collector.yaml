@@ -1,0 +1,40 @@
+plc_connections:
+  - plc_id: "plc-line-01"
+    ip_address: "192.168.1.10"
+    port: 102
+    rack: 0
+    slot: 1
+    poll_interval_ms: 100
+
+  - plc_id: "plc-line-02"
+    ip_address: "192.168.1.11"
+    port: 102
+    rack: 0
+    slot: 1
+    poll_interval_ms: 100
+
+subscriptions:
+  - tag_name: "temperature_sensor_01"
+    db_number: 1
+    offset: 0
+    size: 4
+    data_type: 8
+
+  - tag_name: "pressure_sensor_01"
+    db_number: 1
+    offset: 4
+    size: 4
+    data_type: 8
+
+  - tag_name: "motor_speed_rpm"
+    db_number: 1
+    offset: 8
+    size: 2
+    data_type: 5
+
+zmq:
+  xsub_endpoint: "tcp://*:5555"
+  xpub_endpoint: "tcp://*:5556"
+  io_threads: 2
+  sndhwm: 2000
+  rcvhwm: 2000

@@ -1,0 +1,17 @@
+Metadata-Version: 2.4
+Name: chaos-cli
+Version: 0.1.0
+Summary: 轻量级 Chaos Engineering CLI 工具
+Author: Chaos CLI Team
+Classifier: Programming Language :: Python :: 3
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Operating System :: OS Independent
+Requires-Python: >=3.8
+Requires-Dist: typer>=0.9.0
+Requires-Dist: docker>=6.1.0
+Requires-Dist: rich>=13.0.0
+Dynamic: author
+Dynamic: classifier
+Dynamic: requires-dist
+Dynamic: requires-python
+Dynamic: summary

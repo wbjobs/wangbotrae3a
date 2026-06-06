@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nginx 日志实时监控大屏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #0c1929 0%, #1a2a4a 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr;
+            grid-template-rows: auto 1fr;
+            height: 100vh;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            background: linear-gradient(90deg, #00d4ff, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+        }
+
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .stat-card.qps::before { background: #00d4ff; }
+        .stat-card.status200::before { background: #10b981; }
+        .stat-card.status500::before { background: #ef4444; }
+        .stat-card.error-rate::before { background: #f59e0b; }
+
+        .stat-card .label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        .stat-card .unit {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-left: 5px;
+        }
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            height: calc(100% - 20px);
+        }
+
+        .chart-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chart-card h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .chart-wrapper {
+            flex: 1;
+            min-height: 0;
+        }
+
+        .anomaly-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #ef4444;
+            border-radius: 20px;
+            font-size: 12px;
+            animation: pulse 2s infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .connection-status {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .status-dot.connected {
+            background: #10b981;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.disconnected {
+            background: #ef4444;
+        }
+
+        .status-text {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <div class="header">
+            <h1>Nginx 日志实时监控大屏</h1>
+            <div class="subtitle">实时监控 QPS、错误率及异常检测</div>
+            <div class="connection-status">
+                <div class="status-dot disconnected" id="statusDot"></div>
+                <span class="status-text" id="statusText">连接中...</span>
+            </div>
+        </div>
+
+        <div class="stats-panel">
+            <div class="stat-card qps">
+                <div class="label">当前 QPS</div>
+                <div class="value" id="qpsValue">0</div>
+            </div>
+            <div class="stat-card status200">
+                <div class="label">200 状态码</div>
+                <div class="value" id="status200Value">0</div>
+            </div>
+            <div class="stat-card status500">
+                <div class="label">500 状态码</div>
+                <div class="value" id="status500Value">0</div>
+            </div>
+            <div class="stat-card error-rate">
+                <div class="label">500 错误率</div>
+                <div class="value"><span id="errorRateValue">0.00</span><span class="unit">%</span></div>
+            </div>
+        </div>
+
+        <div class="charts-container">
+            <div class="chart-card">
+                <h3>QPS 流量波形图 <span class="anomaly-badge" id="anomalyBadge" style="display:none;">异常检测中</span></h3>
+                <div class="chart-wrapper" id="qpsChart"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script>
+        let qpsChart;
+        let historyData = [];
+        const maxDataPoints = 100;
+        let option;
+
+        function formatTime(timestamp) {
+            return timestamp ? timestamp.split('T')[1] : '';
+        }
+
+        function getAnomalyLabel(type) {
+            const labels = {
+                'spike': '突增',
+                'drop': '突降',
+                'high_error_rate': '高错误'
+            };
+            return labels[type] || '异常';
+        }
+
+        function getAnomalyTooltip(d) {
+            let tooltip = '流量异常<br/>';
+            if (d.anomalyType === 'spike') {
+                tooltip += '类型: 流量突增<br/>';
+            } else if (d.anomalyType === 'drop') {
+                tooltip += '类型: 流量突降<br/>';
+            } else if (d.anomalyType === 'high_error_rate') {
+                tooltip += '类型: 高错误率<br/>';
+            }
+            if (d.stats) {
+                tooltip += '均值: ' + d.stats.mean + '<br/>';
+                tooltip += '标准差: ' + d.stats.stdDev + '<br/>';
+                tooltip += '范围: [' + d.stats.lowerBound + ', ' + d.stats.upperBound + ']<br/>';
+            }
+            return tooltip;
+        }
+
+        function updateChart(data) {
+            historyData.push(data);
+            if (historyData.length > maxDataPoints) {
+                historyData.shift();
+            }
+
+            const times = historyData.map(function(d) { return formatTime(d.timestamp); });
+            const qpsValues = historyData.map(function(d) { return d.qps; });
+            const error500Values = historyData.map(function(d) { return d.status500; });
+            const anomalyScatterData = historyData
+                .map(function(d, i) {
+                    if (d.anomaly) {
+                        return [
+                            times[i],
+                            d.qps,
+                            getAnomalyLabel(d.anomalyType),
+                            getAnomalyTooltip(d)
+                        ];
+                    }
+                    return null;
+                })
+                .filter(function(p) { return p !== null; });
+
+            qpsChart.setOption({
+                xAxis: { data: times },
+                series: [
+                    {
+                        data: qpsValues
+                    },
+                    {
+                        data: anomalyScatterData
+                    },
+                    {
+                        data: error500Values
+                    }
+                ]
+            }, {
+                replaceMerge: ['xAxis', 'series']
+            });
+
+            document.getElementById('qpsValue').textContent = data.qps || 0;
+            document.getElementById('status200Value').textContent = data.status200 || 0;
+            document.getElementById('status500Value').textContent = data.status500 || 0;
+            document.getElementById('errorRateValue').textContent = (data.errorRate500 || 0).toFixed(2);
+
+            const hasAnomaly = historyData.some(function(d) { return d.anomaly; });
+            document.getElementById('anomalyBadge').style.display = hasAnomaly ? 'inline-block' : 'none';
+        }
+
+        function initChart(history) {
+            historyData = history || [];
+            if (historyData.length > 0) {
+                const times = historyData.map(function(d) { return formatTime(d.timestamp); });
+                const qpsValues = historyData.map(function(d) { return d.qps; });
+                const error500Values = historyData.map(function(d) { return d.status500; });
+                const anomalyScatterData = historyData
+                    .map(function(d, i) {
+                        if (d.anomaly) {
+                            return [
+                                times[i],
+                                d.qps,
+                                getAnomalyLabel(d.anomalyType),
+                                getAnomalyTooltip(d)
+                            ];
+                        }
+                        return null;
+                    })
+                    .filter(function(p) { return p !== null; });
+
+                qpsChart.setOption({
+                    xAxis: { data: times },
+                    series: [
+                        {
+                            data: qpsValues
+                        },
+                        {
+                            data: anomalyScatterData
+                        },
+                        {
+                            data: error500Values
+                        }
+                    ]
+                }, {
+                    replaceMerge: ['xAxis', 'series']
+                });
+
+                const latest = historyData[historyData.length - 1];
+                document.getElementById('qpsValue').textContent = latest.qps || 0;
+                document.getElementById('status200Value').textContent = latest.status200 || 0;
+                document.getElementById('status500Value').textContent = latest.status500 || 0;
+                document.getElementById('errorRateValue').textContent = (latest.errorRate500 || 0).toFixed(2);
+            }
+        }
+
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = protocol + '//' + window.location.host;
+
+            console.log('连接到 WebSocket:', wsUrl);
+
+            const ws = new WebSocket(wsUrl);
+
+            ws.onopen = function() {
+                document.getElementById('statusDot').className = 'status-dot connected';
+                document.getElementById('statusText').textContent = '已连接';
+            };
+
+            ws.onmessage = function(event) {
+                const message = JSON.parse(event.data);
+                
+                if (message.type === 'init') {
+                    initChart(message.history);
+                } else if (message.type === 'metrics') {
+                    updateChart(message.data);
+                }
+            };
+
+            ws.onerror = function(error) {
+                console.error('WebSocket 错误:', error);
+            };
+
+            ws.onclose = function() {
+                document.getElementById('statusDot').className = 'status-dot disconnected';
+                document.getElementById('statusText').textContent = '连接断开，正在重连...';
+                setTimeout(connectWebSocket, 3000);
+            };
+        }
+
+        function startMemoryCleanup() {
+            setInterval(function() {
+                if (qpsChart && historyData.length > 0) {
+                    const times = historyData.map(function(d) { return formatTime(d.timestamp); });
+                    const qpsValues = historyData.map(function(d) { return d.qps; });
+                    const error500Values = historyData.map(function(d) { return d.status500; });
+                    const anomalyScatterData = historyData
+                        .map(function(d, i) {
+                            if (d.anomaly) {
+                                return [
+                                    times[i],
+                                    d.qps,
+                                    getAnomalyLabel(d.anomalyType),
+                                    getAnomalyTooltip(d)
+                                ];
+                            }
+                            return null;
+                        })
+                        .filter(function(p) { return p !== null; });
+                    
+                    qpsChart.clear();
+                    qpsChart.setOption(option);
+                    qpsChart.setOption({
+                        xAxis: { data: times },
+                        series: [
+                            {
+                                data: qpsValues
+                            },
+                            {
+                                data: anomalyScatterData
+                            },
+                            {
+                                data: error500Values
+                            }
+                        ]
+                    }, {
+                        replaceMerge: ['xAxis', 'series']
+                    });
+                }
+            }, 60000);
+        }
+
+        function initApp() {
+            if (typeof echarts === 'undefined') {
+                setTimeout(initApp, 100);
+                return;
+            }
+            
+            qpsChart = echarts.init(document.getElementById('qpsChart'));
+
+            option = {
+                backgroundColor: 'transparent',
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    borderColor: 'rgba(255, 255, 255, 0.2)',
+                    textStyle: { color: '#fff' },
+                    formatter: function(params) {
+                        let result = params[0].axisValue + '<br/>';
+                        params.forEach(function(item) {
+                            result += item.marker + ' ' + item.seriesName + ': ' + item.value + '<br/>';
+                        });
+                        return result;
+                    }
+                },
+                legend: {
+                    data: ['QPS', '500错误数'],
+                    textStyle: { color: 'rgba(255, 255, 255, 0.8)' },
+                    top: 10
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    top: '60px',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: [],
+                    axisLine: { lineStyle: { color: 'rgba(255, 255, 255, 0.3)' } },
+                    axisLabel: { color: 'rgba(255, 255, 255, 0.6)', fontSize: 10 },
+                    axisTick: { show: false }
+                },
+                yAxis: [
+                    {
+                        type: 'value',
+                        name: 'QPS',
+                        axisLine: { lineStyle: { color: '#00d4ff' } },
+                        axisLabel: { color: 'rgba(255, 255, 255, 0.6)' },
+                        splitLine: { lineStyle: { color: 'rgba(255, 255, 255, 0.1)' } }
+                    },
+                    {
+                        type: 'value',
+                        name: '500错误数',
+                        axisLine: { lineStyle: { color: '#ef4444' } },
+                        axisLabel: { color: 'rgba(255, 255, 255, 0.6)' },
+                        splitLine: { show: false }
+                    }
+                ],
+                series: [
+                    {
+                        name: 'QPS',
+                        type: 'line',
+                        smooth: true,
+                        smoothMonotone: 'x',
+                        data: [],
+                        lineStyle: { color: '#00d4ff', width: 3 },
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                { offset: 0, color: 'rgba(0, 212, 255, 0.5)' },
+                                { offset: 1, color: 'rgba(0, 212, 255, 0.05)' }
+                            ])
+                        },
+                        z: 2
+                    },
+                    {
+                        name: '流量异常',
+                        type: 'scatter',
+                        data: [],
+                        symbolSize: 15,
+                        itemStyle: {
+                            color: '#ef4444',
+                            shadowBlur: 10,
+                            shadowColor: 'rgba(239, 68, 68, 0.5)'
+                        },
+                        label: {
+                            show: true,
+                            position: 'top',
+                            color: '#ef4444',
+                            fontSize: 10,
+                            formatter: function(params) {
+                                return params.data[2] || '异常';
+                            }
+                        },
+                        tooltip: {
+                            formatter: function(params) {
+                                return params.data[3] || '流量异常';
+                            }
+                        },
+                        z: 3
+                    },
+                    {
+                        name: '500错误数',
+                        type: 'line',
+                        smooth: true,
+                        yAxisIndex: 1,
+                        data: [],
+                        lineStyle: { color: '#ef4444', width: 2 },
+                        itemStyle: { color: '#ef4444' },
+                        z: 1
+                    }
+                ],
+                dataZoom: [
+                    {
+                        type: 'inside',
+                        start: 0,
+                        end: 100
+                    }
+                ]
+            };
+
+            qpsChart.setOption(option);
+
+            window.addEventListener('resize', function() {
+                qpsChart.resize();
+            });
+
+            connectWebSocket();
+            startMemoryCleanup();
+        }
+
+        window.addEventListener('load', initApp);
+    </script>
+</body>
+</html>

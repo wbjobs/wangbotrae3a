@@ -1,0 +1,99 @@
+syntax = "proto3";
+
+package bim.service;
+
+option go_package = "github.com/bim-platform/proto/gen/go/service";
+
+import "scene.proto";
+import "crdt.proto";
+
+service BIMCollabService {
+  rpc JoinSession(JoinSessionRequest) returns (JoinSessionResponse);
+  rpc LeaveSession(LeaveSessionRequest) returns (LeaveSessionResponse);
+  rpc SyncOperations(stream CRDTOperation) returns (stream SyncResponse);
+  rpc GetSceneGraph(GetSceneGraphRequest) returns (scene.SceneGraph);
+  rpc SubscribeSceneChanges(SubscribeRequest) returns (stream SceneChange);
+  rpc GetComponentGeometry(GetGeometryRequest) returns (GetGeometryResponse);
+  rpc BatchGetGeometry(BatchGetGeometryRequest) returns (BatchGetGeometryResponse);
+}
+
+message JoinSessionRequest {
+  string scene_id = 1;
+  string user_id = 2;
+  string user_name = 3;
+}
+
+message JoinSessionResponse {
+  bool success = 1;
+  string session_id = 2;
+  scene.SceneGraph scene = 3;
+  crdt.VectorClock current_clock = 4;
+  repeated UserInfo online_users = 5;
+}
+
+message LeaveSessionRequest {
+  string session_id = 1;
+  string user_id = 2;
+}
+
+message LeaveSessionResponse {
+  bool success = 1;
+}
+
+message UserInfo {
+  string user_id = 1;
+  string user_name = 2;
+  repeated string selected_component_ids = 3;
+  UserCursor cursor = 4;
+}
+
+message UserCursor {
+  repeated double position = 1;
+  string color = 2;
+}
+
+message SyncResponse {
+  string operation_id = 1;
+  bool applied = 2;
+  int64 applied_version = 3;
+  repeated crdt.ConflictResolution conflicts = 4;
+  repeated crdt.CRDTOperation pending_operations = 5;
+}
+
+message GetSceneGraphRequest {
+  string scene_id = 1;
+  int64 min_version = 2;
+}
+
+message SubscribeRequest {
+  string scene_id = 1;
+  int64 since_version = 2;
+  repeated string component_ids = 3;
+}
+
+message SceneChange {
+  int64 version = 1;
+  repeated crdt.CRDTOperation operations = 2;
+  repeated UserInfo user_updates = 3;
+  int64 timestamp = 4;
+}
+
+message GetGeometryRequest {
+  string component_id = 1;
+  scene.LODLevel lod_level = 2;
+}
+
+message GetGeometryResponse {
+  string component_id = 1;
+  scene.LODLevel lod_level = 2;
+  bytes gltf_data = 3;
+  string content_type = 4;
+}
+
+message BatchGetGeometryRequest {
+  repeated GetGeometryRequest requests = 1;
+}
+
+message BatchGetGeometryResponse {
+  repeated GetGeometryResponse responses = 1;
+}

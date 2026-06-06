@@ -1,0 +1,31 @@
+{
+  "name": "@wasm-saga/sdk",
+  "version": "0.1.0",
+  "description": "AssemblyScript SDK for writing Wasm functions for the Saga orchestrator",
+  "main": "build/sdk.js",
+  "types": "assembly/index.ts",
+  "scripts": {
+    "build": "asc assembly/index.ts --target release --outFile build/sdk.wasm --exportRuntime",
+    "build:debug": "asc assembly/index.ts --target debug --outFile build/sdk.debug.wasm --exportRuntime",
+    "asbuild:untouched": "asc assembly/index.ts --target release --outFile build/sdk.untouched.wasm",
+    "asbuild:optimized": "asc assembly/index.ts --target release --outFile build/sdk.optimized.wasm -O3 --noAssert",
+    "test": "asp --verbose"
+  },
+  "keywords": [
+    "webassembly",
+    "wasm",
+    "assemblyscript",
+    "saga",
+    "serverless"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "assemblyscript": "^0.27.0",
+    "@as-pect/cli": "^8.0.0"
+  },
+  "dependencies": {
+    "as-wasi": "^0.6.0",
+    "assemblyscript-json": "^1.1.0"
+  }
+}

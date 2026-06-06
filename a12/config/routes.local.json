@@ -1,0 +1,86 @@
+{
+  "version": "1.1.0",
+  "updated_at": "2026-06-01T00:00:00Z",
+  "routes": [
+    {
+      "id": "api-products",
+      "path": "/api/products",
+      "methods": ["GET", "POST"],
+      "upstream": {
+        "service": "product-service",
+        "normal": {
+          "targets": [
+            { "host": "localhost", "port": 3001, "weight": 100 }
+          ]
+        },
+        "canary": {
+          "targets": [
+            { "host": "localhost", "port": 3002, "weight": 100 }
+          ]
+        }
+      },
+      "timeout": 30000,
+      "retry": 2
+    },
+    {
+      "id": "api-users",
+      "path": "/api/users",
+      "methods": ["GET", "POST", "PUT", "DELETE"],
+      "upstream": {
+        "service": "user-service",
+        "normal": {
+          "targets": [
+            { "host": "localhost", "port": 3001, "weight": 100 }
+          ]
+        },
+        "canary": {
+          "targets": [
+            { "host": "localhost", "port": 3002, "weight": 100 }
+          ]
+        }
+      },
+      "timeout": 30000,
+      "retry": 2
+    },
+    {
+      "id": "api-orders",
+      "path": "/api/orders",
+      "methods": ["GET", "POST", "PUT", "DELETE"],
+      "upstream": {
+        "service": "order-service",
+        "normal": {
+          "targets": [
+            { "host": "localhost", "port": 3001, "weight": 100 }
+          ]
+        },
+        "canary": {
+          "targets": [
+            { "host": "localhost", "port": 3002, "weight": 100 }
+          ]
+        }
+      },
+      "timeout": 30000,
+      "retry": 2
+    },
+    {
+      "id": "health",
+      "path": "/health",
+      "methods": ["GET"],
+      "upstream": {
+        "service": "health-service",
+        "normal": {
+          "targets": [
+            { "host": "localhost", "port": 3001, "weight": 100 }
+          ]
+        },
+        "canary": {
+          "targets": [
+            { "host": "localhost", "port": 3002, "weight": 100 }
+          ]
+        }
+      },
+      "timeout": 5000,
+      "retry": 1
+    }
+  ]
+}

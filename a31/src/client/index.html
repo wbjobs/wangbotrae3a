@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Point Cloud Streaming - WebRTC + WebAssembly</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-left">
+                <h1>Point Cloud Streaming</h1>
+                <div class="connection-indicator">
+                    <span id="status-dot" class="status-dot disconnected"></span>
+                    <span id="connection-status">Initializing...</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <button id="connect-btn" class="btn btn-primary">Connect</button>
+                <button id="disconnect-btn" class="btn btn-secondary">Disconnect</button>
+            </div>
+        </header>
+
+        <main class="app-main">
+            <div class="canvas-wrapper">
+                <div id="canvas-container" class="canvas-container"></div>
+            </div>
+
+            <aside class="sidebar">
+                <div class="panel">
+                    <h3>Statistics</h3>
+                    <div id="stats-panel" class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">Render FPS</span>
+                            <span id="stat-render-fps" class="stat-value">0.0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Received FPS</span>
+                            <span id="stat-received-fps" class="stat-value">0.0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Point Count</span>
+                            <span id="stat-points" class="stat-value">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Latency</span>
+                            <span id="stat-latency" class="stat-value">0 ms</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Buffer Size</span>
+                            <span id="stat-buffer" class="stat-value">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Decompress</span>
+                            <span id="stat-decompress" class="stat-value">0.0 ms</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Downsample</span>
+                            <span id="stat-downsample" class="stat-value">0.0 ms</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Total Process</span>
+                            <span id="stat-total" class="stat-value">0.0 ms</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Render Settings</h3>
+                    <div class="control-group">
+                        <label for="point-size">Point Size: <span id="point-size-value">0.008</span></label>
+                        <input type="range" id="point-size" min="1" max="50" value="8" step="1">
+                    </div>
+                    <div class="control-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="auto-rotate">
+                            Auto Rotate
+                        </label>
+                    </div>
+                    <div class="control-group">
+                        <button id="reset-camera-btn" class="btn btn-secondary btn-full">Reset Camera</button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Processing Settings</h3>
+                    <div class="control-group">
+                        <label for="downsample-method">Downsample Method</label>
+                        <select id="downsample-method">
+                            <option value="adaptive">Adaptive</option>
+                            <option value="voxel">Voxel Grid</option>
+                            <option value="uniform">Uniform</option>
+                            <option value="random">Random</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="target-points">Target Points: <span id="target-points-value">50,000</span></label>
+                        <input type="range" id="target-points" min="10000" max="200000" value="50000" step="10000">
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>About</h3>
+                    <div class="about-info">
+                        <p><strong>Technology Stack:</strong></p>
+                        <ul>
+                            <li>WebRTC DataChannel for streaming</li>
+                            <li>Zstandard for compression</li>
+                            <li>WebAssembly for processing</li>
+                            <li>Three.js for rendering</li>
+                        </ul>
+                        <p><strong>Point Format:</strong> x, y, z, r, g, b (6 floats per point)</p>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <script src="bundle.js"></script>
+</body>
+</html>
